@@ -8,6 +8,7 @@ import Footer from "../components/Footer";
 import MohawkMedicineWebChat from "./MohawkMedicineWebChat";
 import menu from "./delivery-menu.json";
 import styles from "./delivery.module.css";
+import { resolveDeliveryCatalog, type DeliveryMenuProduct } from "../lib/deliveryCatalog";
 import { deliveryTierRanges, tierRangeText } from "../lib/tierPriceRanges";
 import NearMeFaq from "../components/NearMeFaq";
 import nearMeFaq from "../lib/nearMeFaq.json";
@@ -55,8 +56,8 @@ function ProductPricing({ product }: { product: Product }) {
     </div>
   </div>;
 }
-export default function DeliveryContent() {
-  const [products, setProducts] = useState<Product[]>(fallbackProducts);
+export default function DeliveryContent({ initialProducts }: { initialProducts?: DeliveryMenuProduct[] }) {
+  const [products, setProducts] = useState<Product[]>((initialProducts?.length ? initialProducts : fallbackProducts) as Product[]);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -84,11 +85,16 @@ export default function DeliveryContent() {
   useEffect(() => {
     const controller = new AbortController();
     fetch("https://milestone-1-demo.vercel.app/api/catalog?store=MCM01", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((payload) => {
-        if (Array.isArray(payload.products) && payload.products.length >= 50 && payload.products.every((product: Product) => product.publicProductId && product.tier && Array.isArray(product.images))) setProducts(payload.products);
+      .then(async (response) => {
+        if (controller.signal.aborted) return;
+        const data = await response.json().catch(() => null);
+        if (controller.signal.aborted) return;
+        setProducts((current) => resolveDeliveryCatalog({ status: response.status, data, snapshot: fallbackProducts, current }) as Product[]);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setProducts((current) => resolveDeliveryCatalog({ status: 0, data: null, snapshot: fallbackProducts, current }) as Product[]);
+      });
     return () => controller.abort();
   }, []);
 
