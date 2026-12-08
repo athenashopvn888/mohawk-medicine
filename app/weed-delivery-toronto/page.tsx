@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import DeliveryContent from "../delivery/DeliveryContent";
 import menu from "../delivery/delivery-menu.json";
+import { loadDeliveryCatalog, type DeliveryMenuProduct } from "../lib/deliveryCatalog";
 
 export const metadata: Metadata = {
   title: { absolute: "Weed Delivery Toronto | Mohawk Medicine" },
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://mohawkmedicine.com/weed-delivery-toronto" },
 };
 
-export default function WeedDeliveryTorontoPage() {
+export default async function WeedDeliveryTorontoPage() {
+  const products = await loadDeliveryCatalog(menu.products as DeliveryMenuProduct[]);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -25,5 +27,5 @@ export default function WeedDeliveryTorontoPage() {
     },
   };
 
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /><DeliveryContent /></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /><DeliveryContent initialProducts={products} /></>;
 }
