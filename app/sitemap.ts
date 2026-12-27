@@ -126,6 +126,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.65,
     },
+    {
+      url: `${BASE}/resources/silicone-vs-glass-pipe`,
+      lastModified: "2026-12-27",
+      changeFrequency: "weekly" as const,
+      priority: 0.65,
+    },
   ];
 
   const guidePages: MetadataRoute.Sitemap = [...GUIDE_REGISTRY, ...DELIVERY_GUIDE_REGISTRY].map((guide) => ({
