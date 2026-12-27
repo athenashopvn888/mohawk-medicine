@@ -1,6 +1,6 @@
 .main { position: relative; z-index: 1; }
 
-.hero { padding: 80px 24px 20px; text-align: center; position: relative; }
+.hero { padding: 24px 24px 20px; text-align: center; position: relative; }
 
 .heroBannerWrap {
   max-width: 1440px;

@@ -7,7 +7,7 @@
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 88px 20px 40px;
+  padding: 24px 20px 40px;
   font-family: var(--font-body);
   color: var(--text-primary);
 }

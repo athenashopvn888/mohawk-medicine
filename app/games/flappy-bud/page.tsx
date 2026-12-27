@@ -284,7 +284,7 @@ export default function FlappyBudPage() {
           alignItems: "center",
           justifyContent: "center",
           minHeight: "100vh",
-          paddingTop: 80,
+          paddingTop: 24,
           paddingBottom: 40,
         }}
       >

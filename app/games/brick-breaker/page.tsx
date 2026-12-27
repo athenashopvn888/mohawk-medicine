@@ -312,7 +312,7 @@ export default function BrickBreakerPage() {
       <Navbar />
       <ScreenLock />
 
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", paddingTop: 80, paddingBottom: 40 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", paddingTop: 24, paddingBottom: 40 }}>
         <h1 style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 900, marginBottom: 8, color: "white" }}>🧱 Brick Breaker 420</h1>
         <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 20 }}>
           High Score: <span style={{ color: "#fbbf24", fontWeight: 700 }}>{highScore}</span>

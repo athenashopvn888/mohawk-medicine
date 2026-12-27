@@ -4,7 +4,7 @@
 }
 
 .bannerSection {
-  padding: 88px 24px 0;
+  padding: 16px 24px 0;
 }
 
 .bannerImg {
@@ -23,9 +23,9 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-/* The dedicated live-feed page starts with the hero; clear the fixed site header. */
-.main > nav + .hero {
-  padding-top: 260px !important;
+/* The dedicated live-feed page starts with the sponsored banner, then the hero. */
+.main > [data-sixredleaf-top-banner] + .hero {
+  padding-top: 24px;
 }
 
 .heroInner {
