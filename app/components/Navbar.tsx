@@ -11,6 +11,7 @@ import Link from "next/link";
 import styles from "./Navbar.module.css";
 import FlowerBogoStrip from "./FlowerBogoStrip";
 import GoogleReviewButton from "./GoogleReviewButton";
+import SixRedLeafTopBanner from "./SixRedLeafTopBanner";
 
 const ALL_LINKS: { href: string; label: string; featured?: boolean }[] = [
   { href: "/exotic-weed", label: "Exotic Weed" },
@@ -49,6 +50,7 @@ export default function Navbar({ hideThcVape = false }: { hideThcVape?: boolean 
   const visibleLinks = ALL_LINKS.filter((link) => (!hideThcVape || link.href !== "/items/vape-disposables") && (showCigarettes || !isCigaretteEntry(link)));
 
   return (
+    <>
     <nav className={styles.navbar} id="main-nav">
       {/* Top bar  logo + open now */}
       <div className={styles.topBar}>
@@ -91,5 +93,7 @@ export default function Navbar({ hideThcVape = false }: { hideThcVape?: boolean 
       <CohortDeliveryActions />
       {pathname !== "/" ? <FlowerBogoStrip /> : null}
     </nav>
+    <SixRedLeafTopBanner />
+    </>
   );
 }

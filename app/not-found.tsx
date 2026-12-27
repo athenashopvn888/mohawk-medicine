@@ -13,7 +13,7 @@ export default function NotFound() {
           alignItems: "center",
           justifyContent: "center",
           minHeight: "70vh",
-          padding: "120px 24px 60px",
+          padding: "32px 24px 60px",
           textAlign: "center",
         }}
       >

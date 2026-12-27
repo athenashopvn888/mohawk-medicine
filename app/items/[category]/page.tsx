@@ -104,7 +104,7 @@ export default async function ItemsCategoryPage({
           <h1 style={{ margin: 0, color: "#111827", fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 900 }}>{config.name}</h1>
         </div>
       ) : (
-      <section style={{ width: "100%", overflow: "hidden", marginTop: "92px", marginBottom: "24px" }}>
+      <section style={{ width: "100%", overflow: "hidden", marginTop: "16px", marginBottom: "24px" }}>
         {config.banner && !coreKind ? (
           <>
             <img

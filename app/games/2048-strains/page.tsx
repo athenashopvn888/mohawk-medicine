@@ -193,7 +193,7 @@ export default function Game2048Page() {
       <ScreenLock />
 
       <div
-        style={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", paddingTop: 85, paddingBottom: 40, padding: "85px 16px 40px" }}
+        style={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", paddingTop: 24, paddingBottom: 40, padding: "24px 16px 40px" }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >

@@ -1,5 +1,5 @@
 .main { min-height: 100vh; background: #f8faf9; color: #172019; }
-.article { width: min(920px, calc(100% - 32px)); margin: 0 auto; padding: calc(150px + var(--delivery-announcement-height)) 0 72px; }
+.article { width: min(920px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 72px; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; color: #526159; font-size: .92rem; }
 .breadcrumb a { color: #176a38; text-decoration: none; }
 .hero { padding: clamp(28px, 6vw, 58px); border: 1px solid #dbe7df; border-radius: 26px; background: radial-gradient(circle at top right, #dff7e8 0, transparent 38%), #fff; box-shadow: 0 18px 48px rgba(20, 60, 35, .08); }
@@ -26,7 +26,7 @@
 .finalCta { background: #102c1d; color: #fff; }
 .finalCta p { color: #d8e8de; }
 @media (max-width: 640px) {
-  .article { width: min(100% - 22px, 920px); padding-top: calc(120px + var(--delivery-announcement-height)); }
+  .article { width: min(100% - 22px, 920px); padding-top: 24px; }
   .hero, .tldr, .section, .finalCta { border-radius: 17px; }
   .related { grid-template-columns: 1fr; }
   .actions a { width: 100%; }

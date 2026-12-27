@@ -7,7 +7,7 @@
 .content {
   width: min(880px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 120px 0 72px;
+  padding: 24px 0 72px;
 }
 
 .crumbs {
