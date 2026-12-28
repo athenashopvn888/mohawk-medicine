@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/hours`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/weed-delivery-toronto`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/cannabis-delivery-scarborough`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${BASE}/native-cigarettes-scarborough`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE}/native-cigarettes-scarborough`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/nicotine-vape-scarborough`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/vape-shop-scarborough`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
   ];

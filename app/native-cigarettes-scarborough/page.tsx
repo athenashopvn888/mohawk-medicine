@@ -9,6 +9,9 @@ import StoreMap from "../components/StoreMap";
 import StoreNap from "../components/StoreNap";
 import { STORE_NAP } from "../lib/nap";
 import ParityHubLinks from "../components/ParityHubLinks";
+import { getLiveMenu } from "../lib/liveMenu";
+import { getItemPriceDisplay } from "../lib/itemPricing";
+import type { ItemProduct } from "../lib/products";
 import styles from "./page.module.css";
 
 const CANONICAL = "https://mohawkmedicine.com/native-cigarettes-scarborough";
@@ -52,6 +55,26 @@ const FAQS = [
     q: "What is the listed store name for this cigarette counter?",
     a: "Store listings use Mohawk Craft Dispensary. This website uses Mohawk Medicine as the site brand for the same retail storefront at 2655 Eglinton Ave E. Call +1 (437) 524-9335. The website homepage is https://mohawkmedicine.com/.",
   },
+  {
+    q: "Does the Eglinton Ave E counter sell Native cigarette packs and cartons only?",
+    a: "Yes. Mohawk Medicine at 2655 Eglinton Ave E near Brimley in Scarborough sells Native cigarettes as packs and cartons only. Adults 19+ with valid photo ID can review the live pack and carton listings before visiting.",
+  },
+  {
+    q: "Where is the 24-hour Native cigarette shop on Eglinton Ave E near Brimley?",
+    a: "The walk-in shop is Mohawk Craft Dispensary / Mohawk Medicine at 2655 Eglinton Ave E, Toronto, ON M1K 2S2, on Eglinton Ave E near Brimley in Scarborough. Hours are open 24 hours daily. Call +1 (437) 524-9335.",
+  },
+  {
+    q: "Where do live Native cigarette pack and carton prices come from?",
+    a: "Pack and carton names, photos, and listed prices on this page come from the store live menu. Availability can change, so confirm the current cigarette listing before a trip to 2655 Eglinton Ave E. This page does not invent stock or prices.",
+  },
+  {
+    q: "Do I need ID to buy Native cigarette packs or cartons in Scarborough?",
+    a: "Yes. Adults 19+ must show valid photo ID to buy listed cigarette packs and cartons at 2655 Eglinton Ave E, Toronto, ON M1K 2S2, near Brimley in Scarborough.",
+  },
+  {
+    q: "Can I walk in or ask about delivery for Native cigarettes near Brimley?",
+    a: "Walk-in is welcome 24 hours daily at 2655 Eglinton Ave E near Brimley in Scarborough. Cigarette packs and cartons are sold at the counter. Cannabis delivery is a separate dispatcher-confirmed service and is not listed as 24 hours. Call +1 (437) 524-9335.",
+  },
 ];
 
 const pageSchema = {
@@ -85,10 +108,30 @@ const faqSchema = {
 
 export const dynamic = "force-dynamic";
 
+function isCigaretteCategory(category: string | null | undefined) {
+  const value = String(category || "").trim().toUpperCase();
+  return value === "CIGARETTE" || value === "CIGARETTES";
+}
+
+function isLooseCigaretteListing(item: ItemProduct) {
+  const text = `${item.name || ""} ${item.price || ""} ${item.slug || ""}`.toLowerCase();
+  return /10\s*x\s*premium\s*mix|premium mix cigarettes|\/\s*10\s*cig|loose|single cigarette|each cigarette|per cigarette/.test(text);
+}
+
+async function loadLiveCigaretteCards(): Promise<ItemProduct[]> {
+  try {
+    const { items } = await getLiveMenu();
+    return items.filter((item) => isCigaretteCategory(item.category) && !isLooseCigaretteListing(item) && Boolean(item.slug));
+  } catch {
+    return [];
+  }
+}
+
 export default async function NativeCigarettesScarboroughPage() {
   if (!toPublicCigaretteState(await getCigaretteSnapshot()).web) {
     return <><Navbar /><main><CigaretteUnavailable /></main><Footer /></>;
   }
+  const cigaretteCards = await loadLiveCigaretteCards();
   return (
     <main className={styles.main}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }} />
@@ -162,6 +205,71 @@ export default async function NativeCigarettesScarboroughPage() {
                 Call {STORE_NAP.phoneDisplay}
               </a>
             </div>
+          </article>
+
+          <article className={styles.section}>
+            <h2 className={styles.h2}>Live Cigarette Listings</h2>
+            <p>
+              These cards load from the same live menu used by the cigarette category. Each card shows the
+              current photo, product name, and listed price from that feed. Open a card for the matching
+              product page.
+            </p>
+            {cigaretteCards.length > 0 ? (
+              <div className={styles.productGrid}>
+                {cigaretteCards.map((item) => {
+                  const price = getItemPriceDisplay(item.price, item.sku);
+                  return (
+                    <Link key={item.sku || item.slug} href={`/item/${item.slug}`} className={styles.productCard}>
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} className={styles.productImg} />
+                      ) : (
+                        <span className={styles.productPlaceholder} aria-hidden="true">
+                          {item.name.slice(0, 1)}
+                        </span>
+                      )}
+                      <strong className={styles.productName}>{item.name}</strong>
+                      <span className={styles.productPrice}>
+                        {price.display || "See the live menu for the current price"}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <p>
+                The live cigarette feed is empty or currently gated. Open the{" "}
+                <Link href="/items/cigarettes">cigarette menu</Link> for the current pack and carton list.
+              </p>
+            )}
+            <div className={styles.ctaRow}>
+              <Link href="/items/cigarettes" className={styles.ctaPrimary}>
+                Open cigarette menu
+              </Link>
+            </div>
+          </article>
+
+          <article className={styles.section}>
+            <h2 className={styles.h2}>Packs And Cartons, Walk-In, And Delivery</h2>
+            <p className={styles.warning}>
+              Packs and cartons only. Adults 19+ with valid photo ID.
+            </p>
+            <p>
+              Native cigarette sales at {STORE_NAP.brandName} are packs and cartons only. Shop the
+              Scarborough counter at {STORE_NAP.address} for listed packs and cartons. The listed store name
+              is {STORE_NAP.legalName}.
+            </p>
+            <p>
+              The shop is on Eglinton Ave E near Brimley in Scarborough. Walk-in hours are open 24 hours
+              daily. Call{" "}
+              <a href={`tel:${STORE_NAP.phoneIntl}`}>{STORE_NAP.phoneDisplay}</a>. Walk-in shopping does not
+              need an appointment.
+            </p>
+            <p>
+              Cannabis delivery from this storefront is a separate dispatcher-confirmed service. Delivery
+              hours are not listed as 24 hours. Use the{" "}
+              <Link href="/cannabis-delivery-scarborough">Scarborough cannabis delivery page</Link> for
+              delivery questions, and use this page for cigarette packs and cartons at the counter.
+            </p>
           </article>
 
           <article className={styles.section}>
