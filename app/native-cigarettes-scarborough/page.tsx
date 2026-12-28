@@ -11,6 +11,7 @@ import { STORE_NAP } from "../lib/nap";
 import ParityHubLinks from "../components/ParityHubLinks";
 import { getLiveMenu } from "../lib/liveMenu";
 import { getItemPriceDisplay } from "../lib/itemPricing";
+import { isRealCigaretteItem } from "../lib/cigMarkers";
 import type { ItemProduct } from "../lib/products";
 import styles from "./page.module.css";
 
@@ -113,15 +114,24 @@ function isCigaretteCategory(category: string | null | undefined) {
   return value === "CIGARETTE" || value === "CIGARETTES";
 }
 
-function isLooseCigaretteListing(item: ItemProduct) {
+function isPackOrCartonCigarette(item: ItemProduct) {
+  if (!isCigaretteCategory(item.category) || !item.slug || !isRealCigaretteItem(item)) return false;
   const text = `${item.name || ""} ${item.price || ""} ${item.slug || ""}`.toLowerCase();
-  return /10\s*x\s*premium\s*mix|premium mix cigarettes|\/\s*10\s*cig|loose|single cigarette|each cigarette|per cigarette/.test(text);
+  if (/grabba|10\s*x\s*premium\s*mix|premium mix cigarettes|\/\s*10\s*cig|loose|single cigarette|each cigarette|per cigarette|pop smoke/.test(text)) {
+    return false;
+  }
+  return true;
 }
 
 async function loadLiveCigaretteCards(): Promise<ItemProduct[]> {
   try {
     const { items } = await getLiveMenu();
-    return items.filter((item) => isCigaretteCategory(item.category) && !isLooseCigaretteListing(item) && Boolean(item.slug));
+    const seen = new Set<string>();
+    return items.filter((item) => {
+      if (!isPackOrCartonCigarette(item) || seen.has(item.slug)) return false;
+      seen.add(item.slug);
+      return true;
+    });
   } catch {
     return [];
   }
@@ -219,7 +229,7 @@ export default async function NativeCigarettesScarboroughPage() {
                 {cigaretteCards.map((item) => {
                   const price = getItemPriceDisplay(item.price, item.sku);
                   return (
-                    <Link key={item.sku || item.slug} href={`/item/${item.slug}`} className={styles.productCard}>
+                    <Link key={`${item.slug}-${item.sku}`} href={`/item/${item.slug}`} className={styles.productCard}>
                       {item.image ? (
                         <img src={item.image} alt={item.name} className={styles.productImg} />
                       ) : (
