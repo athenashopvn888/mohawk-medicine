@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import styles from "./SixRedLeafTopBanner.module.css";
+import { useSixRedLeafBannerConfig } from "./useSixRedLeafBannerConfig";
 
 const DESKTOP_SRC = "/images/sixredleaf-delivery-desktop.webp";
 const MOBILE_SRC = "/images/sixredleaf-delivery-mobile.webp";
 const BANNER_ALT = "Native cigarette carton delivery Toronto - Six Red Leaf (Sponsored)";
-const BANNER_HREF = "https://sixredleaf.com/delivery";
 const BANNER_LABEL = "SixRedLeaf Smoke Shop - Native Smoke Delivery (Sponsored)";
 
 function isTvBoardPath(pathname: string | null): boolean {
@@ -21,13 +21,15 @@ function isTvBoardPath(pathname: string | null): boolean {
 
 export default function SixRedLeafTopBanner() {
   const pathname = usePathname();
+  const srl = useSixRedLeafBannerConfig();
   if (isTvBoardPath(pathname)) return null;
+  if (!srl.visible) return null;
 
   return (
     <aside className={styles.wrap} data-sixredleaf-top-banner="" aria-label={BANNER_LABEL}>
       <a
         className={styles.link}
-        href={BANNER_HREF}
+        href={srl.href}
         target="_blank"
         rel="sponsored noopener noreferrer"
         aria-label={BANNER_LABEL}
@@ -36,13 +38,13 @@ export default function SixRedLeafTopBanner() {
           <picture>
             <source
               media="(min-width: 768px)"
-              srcSet={DESKTOP_SRC}
+              srcSet={srl.desktopImage ?? DESKTOP_SRC}
               width={1440}
               height={480}
             />
             <img
               className={styles.image}
-              src={MOBILE_SRC}
+              src={srl.mobileImage ?? MOBILE_SRC}
               alt={BANNER_ALT}
               width={800}
               height={800}
