@@ -16,8 +16,8 @@ export type SixRedLeafBannerConfig = {
   mobileImage: string | null;
 };
 
-const DEFAULT_CONFIG: SixRedLeafBannerConfig = {
-  visible: true,
+const HIDDEN_CONFIG: SixRedLeafBannerConfig = {
+  visible: false,
   href: DEFAULT_HREF,
   desktopImage: null,
   mobileImage: null,
@@ -33,8 +33,34 @@ function storeIsDisabled(disabledStores: unknown): boolean {
   return disabledStores.some((entry) => mine.has(String(entry).trim().toLowerCase()));
 }
 
+export function resolveSixRedLeafBannerConfig(rows: unknown): SixRedLeafBannerConfig {
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row || typeof row !== "object") return HIDDEN_CONFIG;
+
+  const record = row as {
+    enabled?: unknown;
+    disabled_stores?: unknown;
+    href?: unknown;
+    desktop_image?: unknown;
+    mobile_image?: unknown;
+  };
+
+  if (record.enabled !== true) return HIDDEN_CONFIG;
+  if (record.disabled_stores != null && !Array.isArray(record.disabled_stores)) {
+    return HIDDEN_CONFIG;
+  }
+  if (storeIsDisabled(record.disabled_stores)) return HIDDEN_CONFIG;
+
+  return {
+    visible: true,
+    href: nonEmptyString(record.href) ?? DEFAULT_HREF,
+    desktopImage: nonEmptyString(record.desktop_image),
+    mobileImage: nonEmptyString(record.mobile_image),
+  };
+}
+
 export function useSixRedLeafBannerConfig(): SixRedLeafBannerConfig {
-  const [config, setConfig] = useState<SixRedLeafBannerConfig>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<SixRedLeafBannerConfig>(HIDDEN_CONFIG);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,27 +73,10 @@ export function useSixRedLeafBannerConfig(): SixRedLeafBannerConfig {
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((rows) => {
-        const row = Array.isArray(rows) ? rows[0] : null;
-        if (!row || typeof row !== "object") return;
-
-        const record = row as {
-          enabled?: unknown;
-          disabled_stores?: unknown;
-          href?: unknown;
-          desktop_image?: unknown;
-          mobile_image?: unknown;
-        };
-        const hidden = record.enabled === false || storeIsDisabled(record.disabled_stores);
-
-        setConfig({
-          visible: !hidden,
-          href: nonEmptyString(record.href) ?? DEFAULT_HREF,
-          desktopImage: nonEmptyString(record.desktop_image),
-          mobileImage: nonEmptyString(record.mobile_image),
-        });
+        setConfig(resolveSixRedLeafBannerConfig(rows));
       })
       .catch(() => {
-        /* fail-open: keep the default visible banner */
+        setConfig(HIDDEN_CONFIG);
       })
       .finally(() => {
         window.clearTimeout(timer);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { resolveSixRedLeafBannerConfig } from "../app/components/useSixRedLeafBannerConfig.ts";
 
 test("SixRedLeaf banner stays below the store nav, off TV boards, and wired to the fleet switch", async () => {
   const [navbar, banner, bannerConfig] = await Promise.all([
@@ -44,6 +45,62 @@ test("SixRedLeaf banner stays below the store nav, off TV boards, and wired to t
   assert.match(bannerConfig, /cache: "no-store"/);
   assert.match(bannerConfig, /headers: \{ apikey: CONFIG_KEY \}/);
   assert.match(bannerConfig, /4000/);
-  assert.match(bannerConfig, /visible: true/);
+  assert.match(bannerConfig, /const HIDDEN_CONFIG: SixRedLeafBannerConfig = \{\n  visible: false,/);
+  assert.match(bannerConfig, /useState<SixRedLeafBannerConfig>\(HIDDEN_CONFIG\)/);
   assert.match(bannerConfig, /href: DEFAULT_HREF/);
+  assert.match(bannerConfig, /record\.enabled !== true/);
+  assert.doesNotMatch(bannerConfig, /fail-open/);
+  assert.doesNotMatch(bannerConfig, /DEFAULT_CONFIG/);
+});
+
+test("SixRedLeaf banner stays hidden until the fleet switch explicitly enables this store", () => {
+  const hidden = {
+    visible: false,
+    href: "https://sixredleaf.com/delivery",
+    desktopImage: null,
+    mobileImage: null,
+  };
+
+  assert.deepEqual(resolveSixRedLeafBannerConfig(null), hidden);
+  assert.deepEqual(resolveSixRedLeafBannerConfig([]), hidden);
+  assert.deepEqual(resolveSixRedLeafBannerConfig([null]), hidden);
+  assert.deepEqual(resolveSixRedLeafBannerConfig([{ enabled: false }]), hidden);
+  assert.deepEqual(resolveSixRedLeafBannerConfig([{ enabled: "true" }]), hidden);
+  assert.deepEqual(resolveSixRedLeafBannerConfig([{ href: "https://sixredleaf.com/delivery" }]), hidden);
+  assert.deepEqual(
+    resolveSixRedLeafBannerConfig([{ enabled: true, disabled_stores: "MEB01" }]),
+    hidden,
+  );
+  assert.deepEqual(
+    resolveSixRedLeafBannerConfig([{ enabled: true, disabled_stores: ["mohawk-medicine"] }]),
+    hidden,
+  );
+  assert.deepEqual(
+    resolveSixRedLeafBannerConfig([{ enabled: true, disabled_stores: ["MEB"] }]),
+    hidden,
+  );
+
+  assert.deepEqual(resolveSixRedLeafBannerConfig([{ enabled: true, disabled_stores: [] }]), {
+    visible: true,
+    href: "https://sixredleaf.com/delivery",
+    desktopImage: null,
+    mobileImage: null,
+  });
+  assert.deepEqual(
+    resolveSixRedLeafBannerConfig([
+      {
+        enabled: true,
+        disabled_stores: ["OTHER"],
+        href: "https://sixredleaf.com/custom",
+        desktop_image: "https://cdn.example/desktop.webp",
+        mobile_image: "https://cdn.example/mobile.webp",
+      },
+    ]),
+    {
+      visible: true,
+      href: "https://sixredleaf.com/custom",
+      desktopImage: "https://cdn.example/desktop.webp",
+      mobileImage: "https://cdn.example/mobile.webp",
+    },
+  );
 });
